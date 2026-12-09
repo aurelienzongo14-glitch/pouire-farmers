@@ -20,44 +20,46 @@ img.frais{width:100%;border-radius:12px;height:160px;object-fit:cover}
 </style></head>
 <body>
 <header><b>POUIRE FARMERS</b><nav><a href="#" onclick="showPage(1);return false;">Accueil</a><a href="#" onclick="showPage(2);return false;">Commander</a><a href="#" onclick="showPage(4);return false;">Livreur</a><a href="#" onclick="showPage(3);return false;">Panier (<span id="nbPanier">0</span>)</a></nav></header>
-
 <div id="p1">
 <div class="hero"><h1>POUIRE FARMERS</h1><h2>Poulets frais, tous les jours a Ouaga</h2><p>Pilons, Blancs, Gesiers, Ailes, au kilo. Frais et propre.</p>
 <button class="btn" onclick="showPage(2)">COMMANDER MAINTENANT</button><br>
 <button class="btn btn2" onclick="showPage(4)">JE SUIS LIVREUR</button></div>
-
 <div class="card"><h3>NOS POULETS FRAIS DU JOUR</h3>
 <div class="grid"><div><img class="frais" src="https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=600"><p><b>Poulet frais entier</b><br>Propre et frais</p></div>
 <div><img class="frais" src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=600"><p><b>Pilons frais</b><br>3250F / kg</p></div>
 <div><img class="frais" src="https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=600"><p><b>Blancs frais</b><br>5500F / kg</p></div>
 <div><img class="frais" src="https://images.unsplash.com/photo-1613455249947-1e1f2a2c5f5e?w=600"><p><b>Poulet local ameliore</b><br>3500F</p></div></div></div>
-
 <div class="card"><h3>Nos prix au kilo</h3><p>Pilon 3250F / kg | Blancs 5500F / kg<br>Gesiers 2250F / kg | Ailes 3000F / kg<br>Hauts de cuisses 3000F / kg | Poulet chair 2600F / kg<br>Poulet local ameliore 3500F | Carcasses 3 a 1000F | Tete 200F</p>
 <button class="btn" onclick="showPage(2)">Voir les produits</button></div>
 <div class="card"><h3>Comment ca marche</h3><p>1. Tu choisis tes poulets au kilo<br>2. Tu mets ton quartier + date + heure<br>3. On te livre frais, tu paies a la livraison</p></div>
 </div>
-
 <div id="p2" class="hidden"><div style="padding:14px"><h2>Commande - Choisis au kilo</h2></div><div class="grid" id="liste"></div></div>
-
 <div id="p3" class="hidden"><div style="padding:14px"><h2>Ton Panier</h2><div id="contPanier"></div>
 <h3>Tes infos</h3><input id="nom" placeholder="Ton nom"><input id="tel" placeholder="Ton telephone">
 <select id="quartier"><option value="">Choisis ton quartier</option><option>Karpala</option><option>Saaba</option><option>Tampouy</option><option>Gounghin</option><option>Pissy</option><option>Cissin</option><option>Dassasgho</option><option>Autre</option></select>
 <input id="dateLiv" type="date"><input id="heureLiv" type="time">
 <button class="btn" onclick="prendreGPS()">Prendre ma localisation GPS</button><p id="gpsTxt"></p>
 <button class="btn" style="width:100%;background:green" onclick="valider()">VALIDER MA COMMANDE</button></div></div>
-
-<div id="p4" class="hidden"><div style="padding:14px"><h2>Espace Livreur</h2><div id="listeLivreur"></div></div></div>
-
-<div id="p5" class="hidden"><div style="padding:14px"><h2>ADMIN - Toi seul</h2>
+<div id="p4" class="hidden"><div style="padding:14px"><h2>Espace Livreur</h2><p id="syncLiv" style="color:green">Connexion en direct...</p><div id="listeLivreur"></div></div></div>
+<div id="p5" class="hidden"><div style="padding:14px"><h2>ADMIN - Toi seul</h2><p id="syncAdmin" style="color:green">Connexion en direct...</p>
 <div class="grid"><div class="stat"><b id="stAuj">0</b>Commandes aujourdhui</div><div class="stat"><b id="stTotal">0</b>Total commandes</div><div class="stat"><b id="stVal">0</b>En cours</div><div class="stat"><b id="stLiv">0</b>Livrees</div></div>
 <div class="card"><h3>Ce qu on a vendu aujourdhui</h3><div id="venduAuj"></div><h3>Ce qui reste</h3><div id="stockRest"></div></div>
 <div id="listeAdmin"></div><button class="btn" style="background:#333" onclick="effacerTout()">Effacer tout</button></div></div>
-
 <div id="p6" class="hidden"><div style="padding:30px;text-align:center"><h2>Admin</h2><p>Entre ton code secret</p><input id="codeAdmin" type="password" placeholder="Code" style="max-width:300px"><br><button class="btn" onclick="checkAdmin()">Entrer</button></div></div>
-
 <footer style="text-align:center;padding:20px;color:#888">Pouire Farmers Ouaga - <span onclick="showPage(6)" style="cursor:pointer">Admin</span></footer>
-
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+var firebaseConfig = {
+  apiKey: "AIzaSyDN8XKungBEIEUj2GDWzoJMhgDk6XbrzR0",
+  authDomain: "pouire-farmers.firebaseapp.com",
+  projectId: "pouire-farmers",
+  storageBucket: "pouire-farmers.firebasestorage.app",
+  messagingSenderId: "821361474405",
+  appId: "1:821361474405:web:e931fa70746d78c5d23f8c"
+};
+firebase.initializeApp(firebaseConfig);
+var db = firebase.firestore();
 var PRODUITS=[
 {id:"pilon",nom:"Pilons",prix:3250,unite:"kg"},
 {id:"blanc",nom:"Blancs de poulet",prix:5500,unite:"kg"},
@@ -78,13 +80,15 @@ function ajouter(id){var p=null;for(var i=0;i<PRODUITS.length;i++){if(PRODUITS[i
 function affPanier(){var tot=0;for(var i=0;i<panier.length;i++){tot+=panier[i].total;}var h="";if(panier.length==0){h="<p>Panier vide. Va sur Commander.</p>";}else{for(var i=0;i<panier.length;i++){h+="<div class=order>"+panier[i].nom+" - "+panier[i].q+" x "+panier[i].prix+"F = <b>"+panier[i].total+"F</b> <button onclick=supp("+i+")>X</button></div>";}h+="<h3>Total : "+tot+"F</h3>";}document.getElementById("contPanier").innerHTML=h;}
 function supp(i){panier.splice(i,1);localStorage.setItem("panier",JSON.stringify(panier));document.getElementById("nbPanier").textContent=panier.length;affPanier();}
 function prendreGPS(){if(!navigator.geolocation){alert("GPS non dispo");return;}navigator.geolocation.getCurrentPosition(function(pos){gps="https://maps.google.com/?q="+pos.coords.latitude+","+pos.coords.longitude;document.getElementById("gpsTxt").textContent="Localisation prise : "+gps;},function(){alert("Active le GPS");});}
-function valider(){var nom=document.getElementById("nom").value;var tel=document.getElementById("tel").value;var quart=document.getElementById("quartier").value;var dat=document.getElementById("dateLiv").value;var heu=document.getElementById("heureLiv").value;if(!nom||!tel||!quart||panier.length==0){alert("Remplis nom, telephone, quartier et ajoute un produit");return;}var tot=0;for(var i=0;i<panier.length;i++){tot+=panier[i].total;}var c={id:Date.now(),nom:nom,tel:tel,quart:quart,date:dat,heure:heu,gps:gps,items:panier,total:tot,statut:"En attente",jour:new Date().toISOString().slice(0,10)};commandes.push(c);localStorage.setItem("commandes",JSON.stringify(commandes));panier=[];localStorage.setItem("panier","[]");document.getElementById("nbPanier").textContent="0";alert("Commande envoyee a admin ! Total "+tot+"F");showPage(1);}
+function valider(){var nom=document.getElementById("nom").value;var tel=document.getElementById("tel").value;var quart=document.getElementById("quartier").value;var dat=document.getElementById("dateLiv").value;var heu=document.getElementById("heureLiv").value;if(!nom||!tel||!quart||panier.length==0){alert("Remplis nom, telephone, quartier et ajoute un produit");return;}var tot=0;for(var i=0;i<panier.length;i++){tot+=panier[i].total;}var c={id:Date.now(),nom:nom,tel:tel,quart:quart,date:dat,heure:heu,gps:gps,items:panier,total:tot,statut:"En attente",jour:new Date().toISOString().slice(0,10),createdAt:firebase.firestore.FieldValue.serverTimestamp()};commandes.push(c);localStorage.setItem("commandes",JSON.stringify(commandes));db.collection("commandes").add(c).then(function(){alert("Commande envoyee a admin ! Total "+tot+"F");}).catch(function(e){alert("Commande enregistree en local, mais erreur reseau : "+e.message);});panier=[];localStorage.setItem("panier","[]");document.getElementById("nbPanier").textContent="0";showPage(1);}
 function affLivreur(){var h="";if(commandes.length==0){h="<p>Aucune livraison pour le moment.</p>";}else{for(var i=0;i<commandes.length;i++){var c=commandes[i];var items="";for(var j=0;j<c.items.length;j++){items+=c.items[j].nom+" "+c.items[j].q+" , ";}h+="<div class=order><b>"+c.nom+" - "+c.quart+"</b> - "+c.total+"F<br>"+items+"<br>"+c.date+" "+c.heure+"<br>Statut: <b>"+c.statut+"</b><br>Tel: "+c.tel+"<br>";if(c.gps){h+="<a href="+c.gps+" target=_blank>Voir localisation</a><br>";}if(c.statut=="En attente"){h+="<button class=btn onclick=prendreLiv("+c.id+")>PRENDRE CETTE LIVRAISON</button>";}if(c.statut=="Prise"){h+="<button class=btn style=background:green onclick=livrer("+c.id+")>MARQUER LIVRE</button>";}h+="</div>";}}document.getElementById("listeLivreur").innerHTML=h;}
-function prendreLiv(id){for(var i=0;i<commandes.length;i++){if(commandes[i].id==id){commandes[i].statut="Prise";}}localStorage.setItem("commandes",JSON.stringify(commandes));affLivreur();}
-function livrer(id){for(var i=0;i<commandes.length;i++){if(commandes[i].id==id){commandes[i].statut="Livree";}}localStorage.setItem("commandes",JSON.stringify(commandes));affLivreur();}
+function updateStatutFirestore(c,newStatut){if(c.docId){db.collection("commandes").doc(c.docId).update({statut:newStatut});} }
+function prendreLiv(id){for(var i=0;i<commandes.length;i++){if(commandes[i].id==id){updateStatutFirestore(commandes[i],"Prise");commandes[i].statut="Prise";}}localStorage.setItem("commandes",JSON.stringify(commandes));affLivreur();}
+function livrer(id){for(var i=0;i<commandes.length;i++){if(commandes[i].id==id){updateStatutFirestore(commandes[i],"Livree");commandes[i].statut="Livree";}}localStorage.setItem("commandes",JSON.stringify(commandes));affLivreur();}
 function checkAdmin(){if(document.getElementById("codeAdmin").value=="2006"){showPage(5);}else{alert("Code faux");}}
 function affAdmin(){var auj=new Date().toISOString().slice(0,10);var aj=[];for(var i=0;i<commandes.length;i++){if(commandes[i].jour==auj){aj.push(commandes[i]);}}document.getElementById("stAuj").textContent=aj.length;document.getElementById("stTotal").textContent=commandes.length;var enc=0;var liv=0;for(var i=0;i<commandes.length;i++){if(commandes[i].statut=="Livree"){liv++;}else{enc++;}}document.getElementById("stVal").textContent=enc;document.getElementById("stLiv").textContent=liv;var vendu={};for(var i=0;i<aj.length;i++){for(var j=0;j<aj[i].items.length;j++){var nm=aj[i].items[j].nom;vendu[nm]=(vendu[nm]||0)+aj[i].items[j].q;}}var hv="";for(var k in vendu){hv+=k+" : <b>"+vendu[k]+"</b><br>";}if(hv==""){hv="Rien vendu aujourdhui.";}document.getElementById("venduAuj").innerHTML=hv;var hs="";for(var i=0;i<PRODUITS.length;i++){var rest=50-(vendu[PRODUITS[i].nom]||0);hs+=PRODUITS[i].nom+" : <b>"+rest+"</b> restant<br>";}document.getElementById("stockRest").innerHTML=hs;var h2="";if(commandes.length==0){h2="<p>Aucune commande.</p>";}else{for(var i=commandes.length-1;i>=0;i--){var c=commandes[i];var it="";for(var j=0;j<c.items.length;j++){it+=c.items[j].nom+" "+c.items[j].q+" = "+c.items[j].total+"F<br>";}h2+="<div class=order><b>"+c.nom+" - "+c.tel+"</b><br>"+c.quart+" - "+c.date+" "+c.heure+"<br>"+it+"<b>Total "+c.total+"F</b> - "+c.statut+"<br>";if(c.gps){h2+="<a href="+c.gps+" target=_blank>Localisation</a> ";}h2+="<button onclick=suppCmd("+c.id+")>Supprimer</button></div>";}}document.getElementById("listeAdmin").innerHTML=h2;}
-function suppCmd(id){var n=[];for(var i=0;i<commandes.length;i++){if(commandes[i].id!=id){n.push(commandes[i]);}}commandes=n;localStorage.setItem("commandes",JSON.stringify(commandes));affAdmin();}
+function suppCmd(id){var n=[];var toDel=null;for(var i=0;i<commandes.length;i++){if(commandes[i].id!=id){n.push(commandes[i]);}else{toDel=commandes[i];}}if(toDel && toDel.docId){db.collection("commandes").doc(toDel.docId).delete();}commandes=n;localStorage.setItem("commandes",JSON.stringify(commandes));affAdmin();}
 function effacerTout(){if(confirm("Effacer tout ?")){commandes=[];localStorage.setItem("commandes","[]");affAdmin();}}
+db.collection("commandes").orderBy("id","desc").onSnapshot(function(snap){var list=[];snap.forEach(function(doc){var d=doc.data();d.docId=doc.id;list.push(d);});list.sort(function(a,b){return b.id-a.id;});commandes=list;localStorage.setItem("commandes",JSON.stringify(commandes));if(!document.getElementById("p4").classList.contains("hidden")){affLivreur();}if(!document.getElementById("p5").classList.contains("hidden")){affAdmin();}var el=document.getElementById("syncAdmin");if(el){el.textContent="En direct : "+list.length+" commandes recues";}var el2=document.getElementById("syncLiv");if(el2){el2.textContent="En direct : "+list.length+" commandes recues";}},function(e){console.log("Firestore erreur",e);});
 renderProduits();document.getElementById("nbPanier").textContent=panier.length;document.getElementById("dateLiv").value=new Date().toISOString().slice(0,10);
 </script></body></html>
